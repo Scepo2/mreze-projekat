@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="RobotKlijent/RobotKlijent.csproj" />
+  <Project Path="Server/Server.csproj" />
+  <Project Path="StampacKlijent/StampacKlijent.csproj" />
+  <Project Path="Zajednicko/Zajednicko.csproj" />
+</Solution>
