@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -12,6 +16,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace Server
 {
@@ -20,9 +25,117 @@ namespace Server
     /// </summary>
     public partial class MainWindow : Window
     {
+        private const int TcpPort = 50001;
+        private Socket listenSocket;
+        private readonly List<Socket> stampaci = new List<Socket>();
+
         public MainWindow()
         {
             InitializeComponent();
+            btnPokreniSistem.Click += PokreniSistem;
+            btnDodajStampac.Click += DodajStampac;
+        }
+
+        private void PokreniSistem(object sender, RoutedEventArgs e)
+        {
+            listenSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            try
+            {
+                listenSocket.Bind(new IPEndPoint(IPAddress.Any, TcpPort));
+                listenSocket.Listen(10);
+                listenSocket.Blocking = false;
+
+                DispatcherTimer tajmer = new DispatcherTimer();
+                tajmer.Interval = TimeSpan.FromMilliseconds(100);
+                tajmer.Tick += ProvjeriUticnice;
+                tajmer.Start();
+
+                btnPokreniSistem.IsEnabled = false;
+                lstDnevnik.Items.Insert(0, "Server sluša na TCP portu " + TcpPort);
+            }
+            catch (SocketException ex)
+            {
+                listenSocket.Close();
+                lstDnevnik.Items.Insert(0, "Server nije pokrenut: " + ex.Message);
+            }
+        }
+
+        private void DodajStampac(object sender, RoutedEventArgs e)
+        {
+            if (btnPokreniSistem.IsEnabled)
+            {
+                lstDnevnik.Items.Insert(0, "Prvo pokrenite sistem.");
+                return;
+            }
+
+            if (!int.TryParse(txtStampacId.Text, out int id)
+                || !IPAddress.TryParse(txtStampacIp.Text, out IPAddress ip)
+                || !int.TryParse(txtStampacPort.Text, out int port) || port < 1 || port > 65535)
+            {
+                lstDnevnik.Items.Insert(0, "Neispravan ID, IP adresa ili port štampača.");
+                return;
+            }
+
+            Process stampacProces = new Process();
+            stampacProces.StartInfo.FileName = AppDomain.CurrentDomain.BaseDirectory
+                + @"..\..\..\StampacKlijent\bin\Debug\StampacKlijent.exe";
+            stampacProces.StartInfo.Arguments = $"{id} {ip} {port}";
+            try
+            {
+                stampacProces.Start();
+                lstDnevnik.Items.Insert(0, $"Pokrenut štampač {id} ({ip}:{port})");
+            }
+            catch (Win32Exception ex)
+            {
+                lstDnevnik.Items.Insert(0, "Štampač nije pokrenut: " + ex.Message);
+            }
+        }
+
+        private void ProvjeriUticnice(object sender, EventArgs e)
+        {
+            try
+            {
+                if (listenSocket.Poll(0, SelectMode.SelectRead))
+                {
+                    Socket acceptedSocket = listenSocket.Accept();
+                    acceptedSocket.Blocking = false;
+                    stampaci.Add(acceptedSocket);
+                    lstDnevnik.Items.Insert(0, "Štampač povezan: " + acceptedSocket.RemoteEndPoint);
+                }
+            }
+            catch (SocketException ex)
+            {
+                lstDnevnik.Items.Insert(0, "Greška pri povezivanju: " + ex.Message);
+            }
+
+            foreach (Socket stampac in stampaci.ToList())
+                PrimiPoruku(stampac);
+        }
+
+        private void PrimiPoruku(Socket stampac)
+        {
+            try
+            {
+                if (!stampac.Poll(0, SelectMode.SelectRead))
+                    return;
+
+                // shortcut: jedan Receive = jedna poruka, dužina ispred poruke dolazi sa serijalizacijom (Zad 5)
+                byte[] buffer = new byte[1024];
+                int bytesReceived = stampac.Receive(buffer);
+                if (bytesReceived > 0)
+                {
+                    lstDnevnik.Items.Insert(0, stampac.RemoteEndPoint + ": " + Encoding.UTF8.GetString(buffer, 0, bytesReceived));
+                    return;
+                }
+            }
+            catch (SocketException ex)
+            {
+                lstDnevnik.Items.Insert(0, "Greška pri prijemu: " + ex.Message);
+            }
+
+            lstDnevnik.Items.Insert(0, "Štampač isključen: " + stampac.RemoteEndPoint);
+            stampaci.Remove(stampac);
+            stampac.Close();
         }
     }
 }
