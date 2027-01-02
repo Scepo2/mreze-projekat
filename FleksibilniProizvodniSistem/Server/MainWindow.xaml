@@ -60,8 +60,8 @@
             <GroupBox Grid.Column="1" Header="Roboti">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,5,0,0">
-                        <Button x:Name="btnPokreniRobota" Content="Pokreni" Padding="10,3"/>
-                        <Button x:Name="btnZaustaviRobota" Content="Zaustavi" Padding="10,3" Margin="5,0"/>
+                        <Button x:Name="btnPokreniRobota" Click="btnPokreniRobota_Click" Content="Pokreni" Padding="10,3"/>
+                        <Button x:Name="btnZaustaviRobota" Click="btnZaustaviRobota_Click" Content="Zaustavi" Padding="10,3" Margin="5,0"/>
                     </StackPanel>
                     <DataGrid x:Name="dgRoboti" AutoGenerateColumns="False" IsReadOnly="True">
                         <DataGrid.Columns>
