@@ -5,8 +5,95 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Server"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        
+        Title="Fleksibilni proizvodni sistem - SERVER" Height="700" Width="1000">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="120"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <Label Content="Broj štampača:"/>
+            <TextBox x:Name="txtBrojStampaca" Width="40" Text="3"/>
+            <Button x:Name="btnPokreniSistem" Content="Pokreni sistem" Margin="10,0,30,0" Padding="10,0"/>
+
+            <Label Content="ID:"/>
+            <TextBox x:Name="txtStampacId" Width="40"/>
+            <Label Content="IP adresa:"/>
+            <TextBox x:Name="txtStampacIp" Width="100" Text="127.0.0.1"/>
+            <Label Content="Port:"/>
+            <TextBox x:Name="txtStampacPort" Width="60"/>
+            <Button x:Name="btnDodajStampac" Content="Dodaj štampač" Margin="10,0" Padding="10,0"/>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <Label Content="Predmet:"/>
+            <TextBox x:Name="txtNazivPredmeta" Width="180"/>
+            <Label Content="X (cm):"/>
+            <TextBox x:Name="txtDimenzijaX" Width="50"/>
+            <Label Content="Y (cm):"/>
+            <TextBox x:Name="txtDimenzijaY" Width="50"/>
+            <Label Content="Z (cm):"/>
+            <TextBox x:Name="txtDimenzijaZ" Width="50"/>
+            <Button x:Name="btnDodajZadatak" Content="Dodaj zadatak" Margin="10,0" Padding="10,0"/>
+        </StackPanel>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <GroupBox Grid.Column="0" Header="Štampači">
+                <DataGrid x:Name="dgStampaci" AutoGenerateColumns="False" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}"/>
+                        <DataGridTextColumn Header="IP adresa" Binding="{Binding IpAdresa}"/>
+                        <DataGridTextColumn Header="Port" Binding="{Binding Port}"/>
+                        <DataGridTextColumn Header="Sati" Binding="{Binding BrojRadnihSati}"/>
+                        <DataGridTextColumn Header="Predmeta" Binding="{Binding BrojIzradjenihPredmeta}"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </GroupBox>
+
+            <GroupBox Grid.Column="1" Header="Roboti">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,5,0,0">
+                        <Button x:Name="btnPokreniRobota" Content="Pokreni" Padding="10,3"/>
+                        <Button x:Name="btnZaustaviRobota" Content="Zaustavi" Padding="10,3" Margin="5,0"/>
+                    </StackPanel>
+                    <DataGrid x:Name="dgRoboti" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}"/>
+                            <DataGridTextColumn Header="IP adresa" Binding="{Binding IpAdresa}"/>
+                            <DataGridTextColumn Header="Port" Binding="{Binding Port}"/>
+                            <DataGridTextColumn Header="Intervencija" Binding="{Binding BrojIntervencija}"/>
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </GroupBox>
+        </Grid>
+        <GroupBox Grid.Row="3" Header="Aktivni predmeti">
+            <DataGrid x:Name="dgPredmeti" AutoGenerateColumns="False" IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="*"/>
+                    <DataGridTextColumn Header="Štampač" Binding="{Binding StampacId}"/>
+                    <DataGridTextColumn Header="%" Binding="{Binding Procenat}" Width="50"/>
+                    <DataGridTemplateColumn Header="Progres" Width="2*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ProgressBar Height="16" Maximum="100" Value="{Binding Procenat, Mode=OneWay}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </GroupBox>
+        <GroupBox Grid.Row="4" Header="Dnevnik događaja">
+            <ListBox x:Name="lstDnevnik"/>
+        </GroupBox>
+
     </Grid>
 </Window>
