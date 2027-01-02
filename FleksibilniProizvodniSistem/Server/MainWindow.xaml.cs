@@ -153,6 +153,28 @@ namespace Server
             stampac.Close();
         }
 
+        private void btnProveriStatus_Click(object sender, RoutedEventArgs e)
+        {
+            if(stampaci.Count == 0)
+            {
+                UpisiUDnevnik("Nema povezanih stampaca.");
+                return;
+            }
+
+            foreach (Socket stampac in stampaci)
+            {
+                try
+                {
+                    stampac.Send(Encoding.UTF8.GetBytes("Status"));
+                    UpisiUDnevnik("Upit za status poslat: " + stampac.RemoteEndPoint);
+                }
+                catch (SocketException ex)
+                {
+                    UpisiUDnevnik("Greska pri slanju stampacu: " + ex.SocketErrorCode);
+                }
+            }
+        }
+
         private void btnPokreniRobota_Click(object sender, RoutedEventArgs e)
         {
             PosaljiRobotu("Pokreni");
