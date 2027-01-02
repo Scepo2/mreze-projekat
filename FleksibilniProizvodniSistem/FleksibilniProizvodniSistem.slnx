@@ -1,6 +1,6 @@
 <Solution>
-  <Project Path="RobotKlijent/RobotKlijent.csproj" />
-  <Project Path="Server/Server.csproj" />
-  <Project Path="StampacKlijent/StampacKlijent.csproj" />
-  <Project Path="Zajednicko/Zajednicko.csproj" />
+  <Project Path="RobotKlijent/RobotKlijent.csproj" Id="f7fee9b0-d3e5-45ce-a356-8fefec9996c9" />
+  <Project Path="Server/Server.csproj" Id="732797ea-15d2-4954-85ba-6b449e63d161" />
+  <Project Path="StampacKlijent/StampacKlijent.csproj" Id="c24d1c66-178b-44c6-b4bd-a01adf9d572c" />
+  <Project Path="Zajednicko/Zajednicko.csproj" Id="b67dccce-a089-4670-ae0e-fae382c3199c" />
 </Solution>
